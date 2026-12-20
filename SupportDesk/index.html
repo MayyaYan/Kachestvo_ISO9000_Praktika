@@ -1,0 +1,58 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SupportDesk 1.1 · Учебная служба поддержки</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff4f7;color:#163448;font:clamp(20px,1.9vw,30px)/1.32 Arial,sans-serif}header,main{padding:20px max(4%,(100vw - 1500px)/2)}header{background:#163448;color:white;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header b{font-size:1.26em}header span{color:#a7ead8}nav{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}button,input,textarea,select{font:inherit;padding:12px 16px;border:2px solid #b5cbd6;border-radius:12px;color:inherit;background:white;max-width:100%}button{cursor:pointer;font-weight:bold}button:hover,button:focus-visible{outline:3px solid #f3b35a}button[aria-pressed=true],.primary{background:#076857;color:white;border-color:#076857}section{display:grid;grid-template-columns:1.6fr 1fr;gap:24px;align-items:start}article,aside{background:white;border-radius:20px;padding:clamp(16px,2.4vw,36px);box-shadow:0 6px 20px #17354b0d;min-width:0}aside{background:#dcebe9}h1,h2,p{margin:0 0 16px}h1{font-size:1.4em}h2{font-size:1.18em}label{display:block;font-weight:bold;margin:0 0 16px}input,textarea,select{display:block;width:100%;margin-top:5px;font-weight:400}textarea{resize:vertical}#notice:not(:empty){border-radius:14px;background:#d3f3e5;padding:16px;margin-bottom:16px}#notice.error:not(:empty){background:#ffe5d9;color:#852d1c}.item{margin-top:16px;border-top:2px solid #c8dce2;padding-top:15px;overflow-wrap:anywhere}.status{background:#e8e4fc;padding:4px 10px;border-radius:10px;display:inline-block}small{display:block;margin-bottom:12px;font-size:.88em;color:#3b5f6b}#detail p{white-space:pre-wrap;overflow-wrap:anywhere}[hidden]{display:none!important}@media(max-width:900px){section{grid-template-columns:1fr}}
+#progress{font-size:.87em;color:#075d53;font-weight:bold}#progress.error{color:#972b14}[aria-invalid=true]{border-color:#b42b13;background:#fff2eb}#notice{font-weight:bold;scroll-margin:20px}button:disabled{opacity:.5}.item p{margin:8px 0}</style>
+<header><b>SupportDesk <span>1.1</span></b><span>Учебная служба поддержки</span></header>
+<main><nav><button id="new" onclick="show('new')">Новая заявка</button><button id="list" onclick="show('list')">Мои заявки</button></nav>
+<section><article><div id="notice" role="status"></div>
+<div id="request" role="form" aria-label="Новая заявка"><h1>Новая заявка</h1>
+<label>Категория<select id="category"><option value="">Выберите категорию</option><option>Программное обеспечение</option><option>Оборудование</option><option>Сеть</option></select></label>
+<label>Аудитория<input id="room" placeholder="Например, 305" maxlength="12" autocomplete="off"></label>
+<label>Описание проблемы<textarea id="description" rows="3" maxlength="500" placeholder="Что произошло и на каком устройстве?"></textarea></label>
+<p id="progress" role="status">Для работы откройте приложение в браузере с включённым JavaScript.</p><button class="primary" id="sendTicket" type="button" disabled>Отправить заявку</button></div>
+<div id="ticketList" hidden><h1>Мои заявки</h1><label>Статус<select id="filter" onchange="draw()"><option>Все</option><option>Принята</option><option>Отменена</option></select></label><div id="rows"></div></div>
+<div id="detail" hidden><h1 id="card"></h1><p id="info"></p><button id="cancel" onclick="ask()">Отменить заявку</button><div id="confirm" hidden><p>Отменить выбранную заявку?</p><button class="primary" onclick="finish()">Да, отменить</button> <button onclick="openCard(current)">Оставить заявку</button></div><p></p><button onclick="show('list')">К списку</button></div>
+</article><aside><h2>Учебный режим</h2><p>Обращения остаются в этой вкладке. Реальная служба поддержки их не получит.</p><p>После обновления или закрытия страницы учебные заявки исчезнут.</p><small>Используйте только вымышленные данные.</small><h2 id="stats"></h2></aside></section></main>
+<script>
+
+const $=id=>document.getElementById(id),tickets=[];
+let current=null;
+function note(msg='',err=false){$('notice').textContent=msg;$('notice').className=err?'error':''}
+function show(mode){
+note();$('request').hidden=mode!=='new';$('ticketList').hidden=mode!=='list';$('detail').hidden=mode!=='detail';
+for(let id of ['new','list'])$(id).setAttribute('aria-pressed',String((mode==='new')===(id==='new')));
+$('stats').textContent='Всего заявок — '+tickets.length;
+if(mode==='list')draw()
+}
+const fields=['category','room','description'];
+function progress(){
+let count=fields.filter(id=>$(id).value.trim()).length;
+$('progress').textContent=count===3?'Все поля заполнены. Нажмите «Отправить заявку».':'Заполнено полей — '+count+' из 3';
+$('progress').className='';
+for(let id of fields)$(id).removeAttribute('aria-invalid')
+}
+function submitRequest(){
+if($('request').hidden)return;
+progress();
+for(let [id,msg] of [['category','Выберите категорию'],['room','Укажите аудиторию'],['description','Опишите проблему']]){
+if(!$(id).value.trim()){$('progress').textContent=msg;$('progress').className='error';$(id).setAttribute('aria-invalid','true');$(id).focus();return}}
+let t={id:128+tickets.length,cat:$('category').value,room:$('room').value.trim(),desc:$('description').value.trim(),status:'Принята'};
+tickets.unshift(t);for(let id of fields)$(id).value='';progress();$('filter').value='Все';show('list');note('Заявка № '+t.id+' создана. Статус «Принята».');$('notice').scrollIntoView({block:'start'})
+}
+function draw(){
+let items=tickets.filter(t=>$('filter').value==='Все'||t.status===$('filter').value);
+$('rows').textContent=items.length?'':tickets.length?'По этому фильтру заявок нет.':'Заявок пока нет.';
+for(let t of items){
+let div=document.createElement('div');div.className='item';
+for(let [tag,txt] of [['b','№ '+t.id+' · '+t.cat],['p','Аудитория '+t.room+' · '+t.status],['button','Открыть']]){
+let node=document.createElement(tag);node.textContent=txt;if(tag==='button')node.onclick=()=>openCard(t);div.append(node)}
+$('rows').append(div)}
+}
+function openCard(t){current=t;show('detail');$('card').textContent='Заявка № '+t.id;$('info').textContent=[t.status,t.cat,'Аудитория '+t.room,t.desc].join('\n');$('confirm').hidden=true;$('cancel').hidden=t.status!=='Принята'}
+function ask(){$('cancel').hidden=true;$('confirm').hidden=false}
+function finish(){current.status='Отменена';$('filter').value='Все';show('list');note('Заявка № '+current.id+' отменена.')}
+for(let id of fields){$(id).addEventListener('input',progress);$(id).addEventListener('change',progress)}
+$('sendTicket').addEventListener('click',submitRequest);
+$('room').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitRequest()}});
+show('new');progress();$('sendTicket').disabled=false;
+</script></html>
