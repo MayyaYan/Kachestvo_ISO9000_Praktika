@@ -1,10 +1,10 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SupportDesk 1.1 · Учебная служба поддержки</title>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SupportDesk 2.0 · Учебная служба поддержки</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eff4f7;color:#163448;font:clamp(20px,1.9vw,30px)/1.32 Arial,sans-serif}header,main{padding:20px max(4%,(100vw - 1500px)/2)}header{background:#163448;color:white;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header b{font-size:1.26em}header span{color:#a7ead8}nav{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}button,input,textarea,select{font:inherit;padding:12px 16px;border:2px solid #b5cbd6;border-radius:12px;color:inherit;background:white;max-width:100%}button{cursor:pointer;font-weight:bold}button:hover,button:focus-visible{outline:3px solid #f3b35a}button[aria-pressed=true],.primary{background:#076857;color:white;border-color:#076857}section{display:grid;grid-template-columns:1.6fr 1fr;gap:24px;align-items:start}article,aside{background:white;border-radius:20px;padding:clamp(16px,2.4vw,36px);box-shadow:0 6px 20px #17354b0d;min-width:0}aside{background:#dcebe9}h1,h2,p{margin:0 0 16px}h1{font-size:1.4em}h2{font-size:1.18em}label{display:block;font-weight:bold;margin:0 0 16px}input,textarea,select{display:block;width:100%;margin-top:5px;font-weight:400}textarea{resize:vertical}#notice:not(:empty){border-radius:14px;background:#d3f3e5;padding:16px;margin-bottom:16px}#notice.error:not(:empty){background:#ffe5d9;color:#852d1c}.item{margin-top:16px;border-top:2px solid #c8dce2;padding-top:15px;overflow-wrap:anywhere}.status{background:#e8e4fc;padding:4px 10px;border-radius:10px;display:inline-block}small{display:block;margin-bottom:12px;font-size:.88em;color:#3b5f6b}#detail p{white-space:pre-wrap;overflow-wrap:anywhere}[hidden]{display:none!important}@media(max-width:900px){section{grid-template-columns:1fr}}
-#progress{font-size:.87em;color:#075d53;font-weight:bold}#progress.error{color:#972b14}[aria-invalid=true]{border-color:#b42b13;background:#fff2eb}#notice{font-weight:bold;scroll-margin:20px}button:disabled{opacity:.5}.item p{margin:8px 0}</style>
-<header><b>SupportDesk <span>1.1</span></b><span>Учебная служба поддержки</span></header>
-<main><nav><button id="new" onclick="show('new')">Новая заявка</button><button id="list" onclick="show('list')">Мои заявки</button></nav>
-<section><article><div id="notice" role="status"></div>
+#progress{font-size:.87em;color:#075d53;font-weight:bold}#progress.error{color:#972b14}[aria-invalid=true]{border-color:#b42b13;background:#fff2eb}#notice{font-weight:bold;scroll-margin:20px}button:disabled{opacity:.5}.item p{margin:8px 0}#lab{font-size:clamp(20px,1.8vw,28px)}.labtop,#steps,.cols{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:15px 0}.cols label{flex:1;min-width:min(100%,260px)}#steps{justify-content:flex-start}#steps button{font-size:.87em;padding:8px 11px}progress{width:100%;height:13px;accent-color:#078172}.rule,.ok,.warn{border-radius:14px;padding:15px 20px;margin:12px 0 20px;background:#dcebed}.warn{background:#ffead8;color:#832f13}.ok{background:#d6f5e5;color:#065442}#work h1{font-size:1.16em}#work button{margin:4px 6px 6px 0;text-align:left}#work select{width:100%}#work small{margin:9px 0;font-weight:400}.scroll{overflow:auto;margin:15px 0}table{width:100%;border-collapse:collapse;font-size:.92em}th,td{text-align:left;padding:9px;border-bottom:1px solid #d5e0e5}th{background:#15394b;color:white}tbody tr:nth-child(even){background:#f1f6fa}#work td button{padding:5px 9px}#practice[aria-pressed=false]{background:#e8e1ff;color:#402786;border-color:#c8bbed}#work textarea{min-height:145px}#welcome{font-size:.85em}#work{overflow-wrap:anywhere}#work .scroll{overflow-wrap:normal}@media(max-width:620px){#work{padding:12px}#steps button{flex-grow:1}.labtop button{padding:8px}} </style>
+<header><b>SupportDesk <span>2.0</span></b><span>Учебная служба поддержки</span></header>
+<main><nav><button id="new" onclick="show('new')">Новая заявка</button><button id="list" onclick="show('list')">Мои заявки</button><button id="practice" aria-pressed="false">Практикум · 30 минут</button></nav><div id="welcome" class="rule">Для работы по инструкции используйте форму ниже. Для самостоятельной тренировки откройте «Практикум» — 6 этапов, 30 заданий и отчёт. Таймера нет.</div>
+<section id="ordinary"><article><div id="notice" role="status"></div>
 <div id="request" role="form" aria-label="Новая заявка"><h1>Новая заявка</h1>
 <label>Категория<select id="category"><option value="">Выберите категорию</option><option>Программное обеспечение</option><option>Оборудование</option><option>Сеть</option></select></label>
 <label>Аудитория<input id="room" placeholder="Например, 305" maxlength="12" autocomplete="off"></label>
@@ -12,7 +12,13 @@
 <p id="progress" role="status">Для работы откройте приложение в браузере с включённым JavaScript.</p><button class="primary" id="sendTicket" type="button" disabled>Отправить заявку</button></div>
 <div id="ticketList" hidden><h1>Мои заявки</h1><label>Статус<select id="filter" onchange="draw()"><option>Все</option><option>Принята</option><option>Отменена</option></select></label><div id="rows"></div></div>
 <div id="detail" hidden><h1 id="card"></h1><p id="info"></p><button id="cancel" onclick="ask()">Отменить заявку</button><div id="confirm" hidden><p>Отменить выбранную заявку?</p><button class="primary" onclick="finish()">Да, отменить</button> <button onclick="openCard(current)">Оставить заявку</button></div><p></p><button onclick="show('list')">К списку</button></div>
-</article><aside><h2>Учебный режим</h2><p>Обращения остаются в этой вкладке. Реальная служба поддержки их не получит.</p><p>После обновления или закрытия страницы учебные заявки исчезнут.</p><small>Используйте только вымышленные данные.</small><h2 id="stats"></h2></aside></section></main>
+</article><aside><h2>Учебный режим</h2><p>Обращения остаются в этой вкладке. Реальная служба поддержки их не получит.</p><p>После обновления или закрытия страницы учебные заявки исчезнут.</p><small>Используйте только вымышленные данные.</small><h2 id="stats"></h2></aside></section><div id="lab" hidden>
+<div class="labtop"><b id="stage"></b><span id="points"></span></div>
+<progress id="meter" max="30" value="0"></progress>
+<div id="steps"></div><article id="work"></article>
+<div class="labtop"><button id="backStep">← Назад</button><button class="primary" id="forward">Далее →</button></div>
+</div>
+</main>
 <script>
 
 const $=id=>document.getElementById(id),tickets=[];
@@ -55,4 +61,134 @@ for(let id of fields){$(id).addEventListener('input',progress);$(id).addEventLis
 $('sendTicket').addEventListener('click',submitRequest);
 $('room').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitRequest()}});
 show('new');progress();$('sendTicket').disabled=false;
+;
+(()=>{
+const el=id=>document.getElementById(id),root=el('lab'),work=el('work');
+const names=['Регистрация','Очередь','Ошибки формы','Статусы','Редактор','Руководство','Отчёт'],mins=[5,5,4,4,5,7];
+const issues=[
+['В кабинете 214 на ПК № 7 не работает левая кнопка мыши. Можно воспользоваться соседним компьютером.','214','Оборудование','Обычный','ПК № 7 · не работает левая кнопка мыши'],
+['В кабинете 305 на ПК № 12 редактор кода закрывается при запуске. Занятие перенесли на другой компьютер.','305','Программное обеспечение','Обычный','ПК № 12 · редактор закрывается при запуске'],
+['В аудитории 108 все 15 компьютеров потеряли связь с сетью. Занятие остановлено.','108','Сеть','Высокий','Все 15 компьютеров без сети'],
+['В кабинете 410 на ПК № 3 пропадает изображение на мониторе. Есть запасное место.','410','Оборудование','Обычный','ПК № 3 · пропадает изображение'],
+['В аудитории 207 на всех компьютерах после обновления не запускается программа для экзамена. Экзамен не может начаться.','207','Программное обеспечение','Высокий','На всех ПК не запускается программа для экзамена']];
+const queue=[
+['09:02','214','Мышь ПК № 7','Обычный','Принята'],
+['09:05','305','Редактор ПК № 12','Обычный','Принята'],
+['09:09','108','Сеть всей группы','Высокий','Принята'],
+['09:11','410','Монитор ПК № 3','Обычный','Принята'],
+['09:14','207','Экзаменационная программа','Высокий','Принята'],
+['08:50','108','Проектор','Высокий','Отменена']];
+const actions=[
+['Запросите отмену № 129, затем откажитесь от неё. Снова откройте список.','129','Принята'],
+['Проблема с монитором в 410 устранена. Подтвердите отмену нужной заявки.','131','Отменена'],
+['Покажите только отменённые обращения. Сколько строк осталось?','2'],
+['Верните все записи. Откройте карточку самой ранней принятой заявки высокого приоритета.','130'],
+['Выберите только принятые заявки. Сколько принятых обращений осталось?','4']];
+const edits=[
+['«Чтобы отправить заявку, нажмите туда».','У нажимаемой кнопки есть точное название.',['Нажмите зелёную кнопку внизу.','Нажмите «Отправить заявку».','Нажмите «Создать обращение».'],1],
+['«Появилось предупреждение — попробуйте снова». Сообщение на экране — «Укажите аудиторию».','Устраните причину предупреждения до новой попытки.',['Обновите страницу.','Введите категорию заново.','Заполните поле «Аудитория» и повторите отправку.'],2],
+['«После отправки закройте вкладку, чтобы сохранить заявку».','В обычном режиме заявки существуют только в открытой вкладке.',['Запишите номер и статус до закрытия вкладки.','После закрытия найдите заявку в архиве.','Обновите страницу для сохранения.'],0],
+['«Если список пуст, повторно создайте все заявки». Выбран фильтр «Отменена».','Сначала исключите влияние фильтра.',['Отмените последнюю заявку.','Выберите «Все» и сверьте номера.','Выберите «Отменена» ещё раз.'],1],
+['«Кнопка „Отменить заявку“ сразу удаляет запись».','Отмена запрашивает подтверждение и меняет статус.',['После отмены запись исчезает навсегда.','Закройте браузер для подтверждения.','Нажмите «Да, отменить» и проверьте статус «Отменена».'],2]];
+const writing=[
+['Назначение и запуск','Кому помогает SupportDesk? Укажите версию 2.0, способ запуска и раздел для создания обращения.'],
+['Подготовка заявки','Назовите три поля обычной формы и приведите свой пример описания неисправности с номером устройства.'],
+['Отправка и контроль','Приведите точное название кнопки и два признака успешной регистрации.'],
+['Действия при ошибке','Приведите одно сообщение дословно. Объясните, как исправить причину, повторить отправку и проверить результат.'],
+['Отмена и завершение','Опишите подтверждение отмены и проверку статуса. Объясните, что сохранить перед закрытием обычной вкладки.']];
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+let page=0,mode=false,active=null,filt='Все',ask=false,aborted=false,found=false;
+const initial=()=>({done:{},miss:{},draft:{},answers:{},name:'',group:'',cancelled:false,accepted:[]});
+let state=initial(),key='sd-college-2-practice';
+try{state=JSON.parse(sessionStorage.getItem(key))||state}catch{}
+function save(){try{sessionStorage.setItem(key,JSON.stringify(state))}catch{}}
+function count(p){return Object.keys(state.done).filter(k=>k.startsWith(p+'-')).length}
+function total(){return Object.keys(state.done).length}
+function grade(){let v=25-Object.keys(state.miss).length;return [v,v>=22?5:v>=18?4:v>=13?3:2]}
+const button=(caption,action,arg='',primary=false)=>'<button type="button" class="'+(primary?'primary':'')+'" data-do="'+action+'" data-val="'+arg+'">'+caption+'</button>';
+const pick=(id,label,arr)=>'<label>'+label+'<select data-save="'+id+'" id="'+id+'"><option value="">Выберите</option>'+arr.map(x=>'<option '+(state.draft[id]===x?'selected':'')+'>'+x+'</option>').join('')+'</select></label>';
+const input=(id,label)=>'<label>'+label+'<input autocomplete="off" maxlength="60" data-save="'+id+'" id="'+id+'" value="'+esc(state.draft[id]||'')+'"></label>';
+const info=s=>'<div class="rule">'+s+'</div>';
+function top(){
+el('stage').textContent=page===6?'Итоги практики':(page+1)+' / 6 · '+names[page]+' · около '+mins[page]+' мин';
+el('meter').value=total();el('points').textContent='Выполнено '+total()+' из 30';
+el('steps').innerHTML=names.map((n,k)=>button(n+(k<6?' '+count(k)+'/5':''),'jump',k,k===page)).join('');
+el('backStep').disabled=page===0;el('forward').hidden=page===6;el('forward').textContent=page===5?'К отчёту →':'Далее →';
+}
+function status(j){return j===3&&state.cancelled?'Отменена':queue[j][4]}
+function registry(interactive=false){
+return '<div class="scroll"><table><thead><tr>'+['№','Время','Ауд.','Проблема','Приоритет','Статус'].map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+queue.map((r,j)=>interactive&&filt!=='Все'&&status(j)!==filt?'':'<tr><td>'+(interactive?button(128+j,'card',j):128+j)+'</td>'+r.slice(0,4).concat(interactive?status(j):r[4]).map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'}
+function render(msg='',bad=false){
+top();let n=count(page),k=page+'-'+n,h='';
+if(page===6){report();return}
+let intro=['Зарегистрируйте пять обращений. Для каждого укажите аудиторию, причину и срочность.','Составьте план работы диспетчера. Нажимайте номера заявок по очереди.','Проверьте форму на ошибках. В каждом случае сначала нажмите «Проверить отправку», затем исправьте данные и повторите проверку.','Выполните пять операций в учебном журнале. Номер заявки открывает карточку.','Исправьте пять фрагментов руководства обычного режима. Выберите точную замену выделенной фразы.','Напишите руководство для нового пользователя обычного режима. Каждый раздел должен содержать не менее 40 символов. Содержание проверит преподаватель.'][page];
+h='<h1>'+intro+'</h1>';
+if(page===0)h+=info('Высокий приоритет ставьте, если работа всей группы остановлена. В остальных случаях выберите обычный. При ошибке можно повторить шаг. В оценку идёт первая попытка по каждому из 25 действий. Пять текстов проверяются отдельно.');
+if(page===1)h+=info('Учитывайте только принятые заявки. Сначала обслужите высокий приоритет, затем обычный. В каждой группе начинайте с самого раннего обращения. Это отдельный снимок очереди на 09:15.')+registry();
+if(page===3)h+=info('Журнал открывается с исходными данными из второго этапа. Отменённые записи остаются в списке.');
+if(msg)h+='<div role="status" id="feedback" class="'+(bad?'warn':'ok')+'">'+esc(msg)+'</div>';
+if(n===5&&page===1)h+=info('Порядок обработки — '+state.accepted.join(' → '));if(n===5&&page!==5)h+='<h2>Этап пройден · 5 из 5</h2>'+button('Продолжить →','jump',page+1,true);
+else if(page===0){
+h+='<h2>Обращение '+(n+1)+' из 5</h2><p>'+issues[n][0]+'</p><div class="cols">'+input(k+'r','Аудитория')+pick(k+'c','Категория',['Сеть','Оборудование','Программное обеспечение'])+pick(k+'p','Приоритет',['Обычный','Высокий'])+'</div>'+button('Зарегистрировать','register','',true);
+}else if(page===1){
+h+='<p>Ваш порядок — '+(state.accepted.join(' → ')||'пока пусто')+'</p>'+queue.map((_,j)=>state.accepted.includes(128+j)?'':button('№ '+(128+j),'priority',j)).join('')
+}else if(page===2){
+let samples=[['','214','Не работает мышь'],['Сеть','','Нет сети'],['Оборудование','410',''],['Сеть','   ','Сеть недоступна'],['Оборудование','305','   ']][n];
+samples.forEach((v,j)=>{if(state.draft[k+j]===undefined)state.draft[k+j]=v});
+h+='<h2>Проверка '+(n+1)+' из 5</h2><p>Все три поля обязательны. Пробелы без текста не считаются значением. Используйте данные из ситуации.</p><p>'+[issues[0][0],issues[2][0],issues[3][0],issues[2][0],'В аудитории 305 на ПК № 6 не работает клавиатура.'][n]+'</p>'+pick(k+0,'Категория',['Сеть','Оборудование','Программное обеспечение'])+input(k+1,'Аудитория')+input(k+2,'Описание проблемы')+button('Проверить отправку','check','',true);
+}else if(page===3){
+h+='<h2>'+actions[n][0]+'</h2>'+['Все','Принята','Отменена'].map(f=>button(f,'filter',f,filt===f)).join('')+registry(true);
+if(active!==null)h+='<div id="opened">'+info('№ '+(128+active)+' · '+(issues[active]?.[4]||'Проектор')+' · '+status(active)+'<br>'+(status(active)==='Принята'?(ask?button('Да, отменить','yes')+button('Оставить заявку','no'):button('Отменить заявку','ask')):'')+button('К списку','close'))+'</div>';
+if(n===2||n===4)h+=input(k+'num','Число заявок')+button('Проверить количество','amount','',true)
+}else if(page===4){
+h+='<h2>Фрагмент '+(n+1)+' из 5</h2>'+info(edits[n][0])+edits[n][2].map((x,j)=>'<div>'+button(x,'edit',j)+'</div>').join('')
+}else{
+h+=info('Для сверки откройте «Новая заявка» или «Мои заявки» вверху страницы. Вернитесь кнопкой «Практикум». Текст останется в этой вкладке. Не вводите личные данные.')+writing.map(([title,hint],j)=>'<label>'+(j+1)+'. '+title+' '+(state.done['5-'+j]?'✓':'')+'<small>'+hint+'</small><textarea rows="3" maxlength="1000" data-write="'+j+'">'+esc(state.answers[j]||'')+'</textarea></label>').join('')+button('Проверить заполнение','texts','',true);
+}
+work.innerHTML=h;save();if(el('opened'))el('opened').scrollIntoView({block:'nearest'});if(msg)el('feedback').scrollIntoView({block:'center'})
+}
+function jump(j){page=j;active=null;ask=false;filt='Все';aborted=false;render();window.scrollTo(0,0)}
+function mark(ok,why,yes='Верно. Задание выполнено.'){
+let k=page+'-'+count(page);if(ok)state.done[k]=1;else state.miss[k]=1;render(ok?yes:why,!ok)
+}
+function update(e){let t=e.target;if(t.dataset.save)state.draft[t.dataset.save]=t.value;
+if(t.dataset.write!==undefined){let j=t.dataset.write;state.answers[j]=t.value;let k='5-'+j;if(t.value.trim().length>=40)state.done[k]=1;else delete state.done[k];top()}save()}
+root.addEventListener('input',update);root.addEventListener('change',update);
+root.addEventListener('click',e=>{
+let a=e.target.dataset.do;if(!a)return;
+let v=e.target.dataset.val,j=+v,n=count(page),k=page+'-'+n,val=x=>(state.draft[k+x]||'').trim();
+if(a==='jump')return jump(j);
+if(a==='register'){let x=issues[n],m=val('r')!==x[1]?'Сверьте номер аудитории.':val('c')!==x[2]?'Уточните, что неисправно — устройство, сеть или программа.':val('p')!==x[3]?'Проверьте, остановилась ли работа всей группы.':'';return mark(!m,m,'Заявка № '+(128+n)+' принята · '+x[3]+' приоритет.')}
+if(a==='priority'){let ok=j===[2,4,0,1,3][n];if(ok)state.accepted.push(128+j);return mark(ok,'Сверьте статус, затем приоритет и время поступления.','№ '+(128+j)+' добавлена в очередь.')}
+if(a==='check'){
+let blank=[0,1,2].find(x=>!val(x)),wanted=[0,1,2,1,2][n];
+if(!state.draft[k+'seen']){if(blank!==wanted)return mark(false,'Для начала проверьте предложенную форму без исправлений. Очистите поле «'+['Категория','Аудитория','Описание проблемы'][wanted]+'».');state.draft[k+'seen']=true;return render(['Выберите категорию','Укажите аудиторию','Опишите проблему'][blank]+'. Исправьте данные и проверьте ещё раз.',true)}
+let ok=val(0)===['Оборудование','Сеть','Оборудование','Сеть','Оборудование'][n]&&val(1)===['214','108','410','108','305'][n]&&val(2).length>0;
+return mark(ok,'Проверьте категорию, аудиторию и наличие текста в описании.','Форма прошла проверку. Учебная запись не добавляется.')}
+if(a==='filter'){aborted=false;filt=v;active=null;ask=false;return render()}
+if(a==='card'){aborted=false;active=j;ask=false;if(n===3){active=null;return mark(j===2,'Выберите «Все» и сравните время двух принятых срочных заявок.','№ 130 · сеть в 108. Это первое принятое срочное обращение.')}return render()}
+if(a==='ask'){ask=true;return render()}
+if(a==='no'){ask=false;aborted=active===1;return render('Заявка оставлена без изменений. Вернитесь к списку.')}
+if(a==='close'){active=null;ask=false;if(n===0&&aborted){aborted=false;return mark(true,'','№ 129 по-прежнему принята.')}return render()}
+if(a==='yes'){aborted=false;let ok=n===1&&active===3;active=null;ask=false;if(ok)state.cancelled=true;return mark(ok,'Отмена не выполнена. Проверьте номер и условие текущего шага.','№ 131 отменена.')}
+if(a==='amount')return mark(filt===(n===2?'Отменена':'Принята')&&val('num')===actions[n][1],'Сначала выберите нужный статус, затем посчитайте видимые строки.')
+if(a==='edit')return mark(j===edits[n][3],edits[n][1],edits[n][1])
+if(a==='texts')return render(n===5?'Все пять разделов заполнены. Перейдите к отчёту.':'Проверьте длину разделов без отметки ✓.',n!==5)
+if(a==='reset'){if(window.confirm('Начать заново? Текущие результаты и текст руководства будут удалены из этой вкладки. Сначала скачайте отчёт.')){state=initial();save();jump(0)}return}
+if(a==='download')download()
+});
+function report(){
+let [v,g]=grade(),ready=total()===30;
+work.innerHTML='<h1>'+(ready?'Практикум завершён':'Промежуточный результат')+'</h1>'+names.slice(0,6).map((name,j)=>'<p>'+name+' · '+count(j)+' из 5</p>').join('')+info(ready?'С первой попытки — '+v+' из 25. Оценка за действия — '+g+'.':'Вернитесь к незавершённым этапам через меню. Итог доступен после 30 заданий.')+'<p>22–25 верных действий — «5», 18–21 — «4», 13–17 — «3», менее 13 — «2». Содержание руководства оценивает преподаватель.</p>'+input('student','Фамилия и инициалы или учебный код')+input('group','Группа')+button(ready?'Скачать отчёт (.txt)':'Скачать черновик (.txt)','download','',true)+'<p>Файл сохраняется на вашем устройстве. После работы на общем компьютере закройте вкладку.</p>'+button('Начать практикум заново','reset')
+}
+function download(){
+let [v,g]=grade(),lines=['SupportDesk 2.0 · '+(total()===30?'Итог':'Черновик'),state.draft.student||'Без имени',state.draft.group||'Группа не указана','Выполнено '+total()+' из 30',total()===30?'С первой попытки '+v+'/25. Оценка за действия '+g:'Работа не завершена'];
+names.slice(0,5).forEach((name,j)=>{lines.push(name+' — '+count(j)+'/5');for(let m=0;m<5;m++){let k=j+'-'+m;lines.push((m+1)+'. '+(!state.done[k]?'Не выполнено':state.miss[k]?'После исправления':'С первой попытки'))}});
+lines.push('Очередь: '+state.accepted.join(' → '),'Руководство оператора');writing.forEach(([t],j)=>lines.push(t,state.answers[j]||'—'));
+let link=document.createElement('a');link.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/plain;charset=utf-8'}));link.download='SupportDesk_report.txt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000)
+}
+el('forward').onclick=()=>jump(page+1);el('backStep').onclick=()=>jump(page-1);
+function toggle(on){root.hidden=!on;el('ordinary').hidden=on;el('welcome').hidden=on;el('practice').setAttribute('aria-pressed',String(on));if(on){el('new').setAttribute('aria-pressed','false');el('list').setAttribute('aria-pressed','false');render()}window.scrollTo(0,0)}
+el('practice').onclick=()=>toggle(true);el('new').addEventListener('click',()=>toggle(false));el('list').addEventListener('click',()=>toggle(false));
+})();
 </script></html>
