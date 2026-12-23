@@ -79,7 +79,7 @@ const queue=[
 ['09:14','207','Экзаменационная программа','Высокий','Принята'],
 ['08:50','108','Проектор','Высокий','Отменена']];
 const actions=[
-['Запросите отмену № 129, затем откажитесь от неё. Снова откройте список.','129','Принята'],
+['Откройте № 129, нажмите «Отменить заявку», затем «Оставить заявку». Список откроется автоматически.','129','Принята'],
 ['Проблема с монитором в 410 устранена. Подтвердите отмену нужной заявки.','131','Отменена'],
 ['Покажите только отменённые обращения. Сколько строк осталось?','2'],
 ['Верните все записи. Откройте карточку самой ранней принятой заявки высокого приоритета.','130'],
@@ -97,7 +97,7 @@ const writing=[
 ['Действия при ошибке','Приведите одно сообщение дословно. Объясните, как исправить причину, повторить отправку и проверить результат.'],
 ['Отмена и завершение','Опишите подтверждение отмены и проверку статуса. Объясните, что сохранить перед закрытием обычной вкладки.']];
 const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
-let page=0,mode=false,active=null,filt='Все',ask=false,aborted=false,found=false;
+let page=0,mode=false,active=null,filt='Все',ask=false,found=false;
 const initial=()=>({done:{},miss:{},draft:{},answers:{},name:'',group:'',cancelled:false,accepted:[]});
 let state=initial(),key='sd-college-2-practice';
 try{state=JSON.parse(sessionStorage.getItem(key))||state}catch{}
@@ -126,7 +126,7 @@ h='<h1>'+intro+'</h1>';
 if(page===0)h+=info('Высокий приоритет ставьте, если работа всей группы остановлена. В остальных случаях выберите обычный. При ошибке можно повторить шаг. В оценку идёт первая попытка по каждому из 25 действий. Пять текстов проверяются отдельно.');
 if(page===1)h+=info('Учитывайте только принятые заявки. Сначала обслужите высокий приоритет, затем обычный. В каждой группе начинайте с самого раннего обращения. Это отдельный снимок очереди на 09:15.')+registry();
 if(page===3)h+=info('Журнал открывается с исходными данными из второго этапа. Отменённые записи остаются в списке.');
-if(msg)h+='<div role="status" id="feedback" class="'+(bad?'warn':'ok')+'">'+esc(msg)+'</div>';
+if(msg&&!(page===3&&active!==null))h+='<div role="status" id="feedback" class="'+(bad?'warn':'ok')+'">'+esc(msg)+'</div>';
 if(n===5&&page===1)h+=info('Порядок обработки — '+state.accepted.join(' → '));if(n===5&&page!==5)h+='<h2>Этап пройден · 5 из 5</h2>'+button('Продолжить →','jump',page+1,true);
 else if(page===0){
 h+='<h2>Обращение '+(n+1)+' из 5</h2><p>'+issues[n][0]+'</p><div class="cols">'+input(k+'r','Аудитория')+pick(k+'c','Категория',['Сеть','Оборудование','Программное обеспечение'])+pick(k+'p','Приоритет',['Обычный','Высокий'])+'</div>'+button('Зарегистрировать','register','',true);
@@ -137,8 +137,8 @@ let samples=[['','214','Не работает мышь'],['Сеть','','Нет 
 samples.forEach((v,j)=>{if(state.draft[k+j]===undefined)state.draft[k+j]=v});
 h+='<h2>Проверка '+(n+1)+' из 5</h2><p>Все три поля обязательны. Пробелы без текста не считаются значением. Используйте данные из ситуации.</p><p>'+[issues[0][0],issues[2][0],issues[3][0],issues[2][0],'В аудитории 305 на ПК № 6 не работает клавиатура.'][n]+'</p>'+pick(k+0,'Категория',['Сеть','Оборудование','Программное обеспечение'])+input(k+1,'Аудитория')+input(k+2,'Описание проблемы')+button('Проверить отправку','check','',true);
 }else if(page===3){
-h+='<h2>'+actions[n][0]+'</h2>'+['Все','Принята','Отменена'].map(f=>button(f,'filter',f,filt===f)).join('')+registry(true);
-if(active!==null)h+='<div id="opened">'+info('№ '+(128+active)+' · '+(issues[active]?.[4]||'Проектор')+' · '+status(active)+'<br>'+(status(active)==='Принята'?(ask?button('Да, отменить','yes')+button('Оставить заявку','no'):button('Отменить заявку','ask')):'')+button('К списку','close'))+'</div>';
+h+='<h2>Шаг '+(n+1)+' из 5 · '+actions[n][0]+'</h2>'+['Все','Принята','Отменена'].map(f=>button(f,'filter',f,filt===f)).join('')+registry(true);
+if(active!==null)h+='<div id="opened">'+(msg?'<div role="status" id="feedback" class="warn">'+esc(msg)+'</div>':'')+info('№ '+(128+active)+' · '+(issues[active]?.[4]||'Проектор')+' · '+status(active)+'<br>'+(status(active)==='Принята'?(ask?button('Да, отменить','yes')+button('Оставить заявку','no'):button('Отменить заявку','ask')):'')+button('К списку','close'))+'</div>';
 if(n===2||n===4)h+=input(k+'num','Число заявок')+button('Проверить количество','amount','',true)
 }else if(page===4){
 h+='<h2>Фрагмент '+(n+1)+' из 5</h2>'+info(edits[n][0])+edits[n][2].map((x,j)=>'<div>'+button(x,'edit',j)+'</div>').join('')
@@ -147,7 +147,7 @@ h+=info('Для сверки откройте «Новая заявка» или
 }
 work.innerHTML=h;save();if(el('opened'))el('opened').scrollIntoView({block:'nearest'});if(msg)el('feedback').scrollIntoView({block:'center'})
 }
-function jump(j){page=j;active=null;ask=false;filt='Все';aborted=false;render();window.scrollTo(0,0)}
+function jump(j){page=j;active=null;ask=false;filt='Все';render();window.scrollTo(0,0)}
 function mark(ok,why,yes='Верно. Задание выполнено.'){
 let k=page+'-'+count(page);if(ok)state.done[k]=1;else state.miss[k]=1;render(ok?yes:why,!ok)
 }
@@ -165,12 +165,28 @@ let blank=[0,1,2].find(x=>!val(x)),wanted=[0,1,2,1,2][n];
 if(!state.draft[k+'seen']){if(blank!==wanted)return mark(false,'Для начала проверьте предложенную форму без исправлений. Очистите поле «'+['Категория','Аудитория','Описание проблемы'][wanted]+'».');state.draft[k+'seen']=true;return render(['Выберите категорию','Укажите аудиторию','Опишите проблему'][blank]+'. Исправьте данные и проверьте ещё раз.',true)}
 let ok=val(0)===['Оборудование','Сеть','Оборудование','Сеть','Оборудование'][n]&&val(1)===['214','108','410','108','305'][n]&&val(2).length>0;
 return mark(ok,'Проверьте категорию, аудиторию и наличие текста в описании.','Форма прошла проверку. Учебная запись не добавляется.')}
-if(a==='filter'){aborted=false;filt=v;active=null;ask=false;return render()}
-if(a==='card'){aborted=false;active=j;ask=false;if(n===3){active=null;return mark(j===2,'Выберите «Все» и сравните время двух принятых срочных заявок.','№ 130 · сеть в 108. Это первое принятое срочное обращение.')}return render()}
-if(a==='ask'){ask=true;return render()}
-if(a==='no'){ask=false;aborted=active===1;return render('Заявка оставлена без изменений. Вернитесь к списку.')}
-if(a==='close'){active=null;ask=false;if(n===0&&aborted){aborted=false;return mark(true,'','№ 129 по-прежнему принята.')}return render()}
-if(a==='yes'){aborted=false;let ok=n===1&&active===3;active=null;ask=false;if(ok)state.cancelled=true;return mark(ok,'Отмена не выполнена. Проверьте номер и условие текущего шага.','№ 131 отменена.')}
+if(a==='filter'){filt=v;active=null;ask=false;return render()}
+if(a==='card'){active=j;ask=false;if(n===3){active=null;return mark(j===2,'Выберите «Все» и сравните время двух принятых срочных заявок.','№ 130 · сеть в 108. Это первое принятое срочное обращение.')}return render()}
+if(a==='ask'){
+ if(n>1)return render('На этом шаге отмена не нужна. Вернитесь к списку и выберите фильтр.',true)
+ if(n===0&&active!==1)return render('Вернитесь к списку и откройте № 129.',true)
+ ask=true;return render()
+}
+if(a==='no'){
+ ask=false;
+ if(n===0&&active===1){
+  active=null;filt='Все';
+  return mark(true,'','Шаг 1 выполнен. Заявка № 129 осталась в статусе «Принята».')
+ }
+ return render('Заявка осталась без изменений. Для отмены заявки на монитор выберите «Да, отменить».',true)
+}
+if(a==='close'){active=null;ask=false;return render()}
+if(a==='yes'){
+ if(n===0)return mark(false,'№ 129 нужно сохранить. Нажмите «Оставить заявку» ниже. Повторно открывать карточку не нужно.')
+ if(n!==1||active!==3)return mark(false,'Эта заявка осталась без изменений. Нажмите «К списку» и найдите монитор в аудитории 410.')
+ active=null;ask=false;state.cancelled=true;
+ return mark(true,'','№ 131 отменена.')
+}
 if(a==='amount')return mark(filt===(n===2?'Отменена':'Принята')&&val('num')===actions[n][1],'Сначала выберите нужный статус, затем посчитайте видимые строки.')
 if(a==='edit')return mark(j===edits[n][3],edits[n][1],edits[n][1])
 if(a==='texts')return render(n===5?'Все пять разделов заполнены. Перейдите к отчёту.':'Проверьте длину разделов без отметки ✓.',n!==5)
